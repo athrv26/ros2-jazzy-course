@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROS 2 From Zero: A Plain-English Course for Absolute Beginners</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050b14;
+  --panel:#0a1624;
+  --panel2:#0e2033;
+  --line:rgba(102,212,237,.26);
+  --cyan:#66d4ed;
+  --amber:#f0b84b;
+  --green:#42f59b;
+  --red:#ff7373;
+  --text:#e9f7fb;
+  --muted:#9db4bf;
+  --soft:#13283b;
+  --shadow:0 24px 80px rgba(0,0,0,.38);
+  --mono:'IBM Plex Mono',monospace;
+  --display:'Rajdhani',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 20% 0%,rgba(102,212,237,.12),transparent 34%),
+    linear-gradient(rgba(102,212,237,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(102,212,237,.035) 1px,transparent 1px),
+    var(--bg);
+  background-size:auto,42px 42px,42px 42px,auto;
+  font-family:var(--mono);
+  line-height:1.65;
+}
+body.intro-lock{overflow:hidden}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit}
+.site{min-height:100vh}
+.topline{
+  position:sticky;
+  top:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:12px 22px;
+  border-bottom:1px solid var(--line);
+  background:rgba(5,11,20,.88);
+  backdrop-filter:blur(16px);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.logo{
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--cyan);
+  box-shadow:0 0 18px rgba(102,212,237,.22);
+  transform:rotate(45deg);
+}
+.logo span{
+  width:14px;
+  height:14px;
+  border:2px solid var(--amber);
+  border-radius:50%;
+  transform:rotate(-45deg);
+}
+.brand strong{
+  display:block;
+  font-family:var(--display);
+  font-size:1.15rem;
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+.brand small{
+  display:block;
+  color:var(--muted);
+  font-size:.68rem;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:.74rem;
+}
+.nav a{
+  color:#bfeef8;
+  padding:8px 9px;
+  border:1px solid transparent;
+}
+.nav a:hover{
+  border-color:var(--line);
+  text-decoration:none;
+  background:rgba(102,212,237,.06);
+}
+.menu-btn{display:none}
+.layout{
+  display:grid;
+  grid-template-columns:286px minmax(0,1fr);
+}
+.sidebar{
+  position:sticky;
+  top:62px;
+  height:calc(100vh - 62px);
+  overflow:auto;
+  padding:22px 16px;
+  border-right:1px solid var(--line);
+  background:rgba(5,11,20,.55);
+}
+.progressbox{
+  padding:16px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(102,212,237,.07),rgba(255,255,255,.02));
+  box-shadow:var(--shadow);
+}
+.progressbox b{
+  font-family:var(--display);
+  font-size:1.15rem;
+}
+.bar{
+  height:8px;
+  margin:12px 0 8px;
+  border:1px solid rgba(102,212,237,.25);
+  background:#03101a;
+  overflow:hidden;
+}
+.bar span{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--cyan),var(--amber));
+  box-shadow:0 0 14px rgba(102,212,237,.7);
+}
+.side-title{
+  margin:22px 0 8px;
+  color:var(--amber);
+  font-size:.68rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+.side-links{
+  display:grid;
+  gap:4px;
+}
+.side-links a{
+  display:block;
+  padding:8px 10px;
+  color:#c7dae1;
+  border-left:2px solid transparent;
+  font-size:.76rem;
+}
+.side-links a.active,.side-links a:hover{
+  color:#fff;
+  border-left-color:var(--cyan);
+  background:rgba(102,212,237,.06);
+  text-decoration:none;
+}
+main{
+  min-width:0;
+}
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:70px clamp(18px,5vw,72px) 46px;
+  border-bottom:1px solid var(--line);
+}
+.hero:after{
+  content:"";
+  position:absolute;
+  right:-140px;
+  top:40px;
+  width:520px;
+  height:520px;
+  border:1px solid rgba(102,212,237,.16);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(102,212,237,.08),transparent 62%);
+}
+.kicker{
+  color:var(--amber);
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+h1,h2,h3{
+  font-family:var(--display);
+  line-height:1.05;
+}
+h1{
+  position:relative;
+  z-index:1;
+  max-width:1050px;
+  margin:14px 0 16px;
+  font-size:clamp(2.9rem,8vw,7rem);
+  letter-spacing:-.035em;
+}
+.hero p{
+  position:relative;
+  z-index:1;
+  max-width:860px;
+  color:#bed0d8;
+  font-size:1rem;
+}
+.hero-actions{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:24px;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:10px 15px;
+  border:1px solid var(--line);
+  color:#dffaff;
+  background:rgba(102,212,237,.08);
+  cursor:pointer;
+  text-transform:uppercase;
+  font-weight:700;
+  letter-spacing:.08em;
+  font-size:.72rem;
+}
+.btn.primary{
+  color:#06121b;
+  background:linear-gradient(90deg,var(--cyan),#b9f4ff);
+  border-color:transparent;
+}
+.btn:hover{text-decoration:none;filter:brightness(1.07)}
+.stats{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-top:34px;
+  max-width:940px;
+}
+.stat{
+  padding:16px;
+  border:1px solid var(--line);
+  background:rgba(7,19,33,.72);
+}
+.stat b{
+  display:block;
+  color:#fff;
+  font-family:var(--display);
+  font-size:1.6rem;
+}
+.stat span{
+  color:var(--muted);
+  font-size:.72rem;
+}
+.section{
+  padding:42px clamp(18px,5vw,72px);
+  border-bottom:1px solid rgba(102,212,237,.14);
+}
+.section h2{
+  margin:0 0 8px;
+  font-size:clamp(2rem,4vw,3.4rem);
+}
+.section-intro{
+  max-width:880px;
+  color:var(--muted);
+}
+.grid{
+  display:grid;
+  gap:16px;
+}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(14,32,51,.9),rgba(7,19,33,.82));
+  box-shadow:var(--shadow);
+}
+.card-inner{padding:20px}
+.card h3{
+  margin:0 0 8px;
+  color:#fff;
+  font-size:1.55rem;
+}
+.card p,.card li{color:#b9cbd4}
+.badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:14px 0 0;
+}
+.badge{
+  border:1px solid rgba(102,212,237,.25);
+  color:#bff3fb;
+  background:rgba(102,212,237,.06);
+  padding:5px 8px;
+  font-size:.68rem;
+}
+.console{
+  position:relative;
+  overflow:hidden;
+  margin:14px 0;
+  border:1px solid rgba(102,212,237,.25);
+  background:#020912;
+}
+.console-head{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 10px;
+  border-bottom:1px solid rgba(102,212,237,.18);
+  color:#88a7b4;
+  font-size:.68rem;
+}
+.copy{
+  border:0;
+  color:var(--cyan);
+  background:transparent;
+  cursor:pointer;
+  font-size:.68rem;
+}
+pre{
+  margin:0;
+  padding:14px;
+  overflow:auto;
+  color:#d9f8ff;
+  font-size:.78rem;
+  line-height:1.55;
+}
+code{font-family:var(--mono)}
+details.lesson{
+  margin:16px 0;
+  border:1px solid var(--line);
+  background:rgba(7,19,33,.76);
+}
+details.lesson summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:16px 18px;
+  cursor:pointer;
+  list-style:none;
+}
+details.lesson summary::-webkit-details-marker{display:none}
+.lesson-title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.num{
+  min-width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--cyan);
+  color:var(--cyan);
+  background:rgba(102,212,237,.06);
+  font-weight:700;
+}
+.lesson-title b{
+  display:block;
+  font-family:var(--display);
+  font-size:1.35rem;
+}
+.lesson-title span{
+  display:block;
+  color:var(--muted);
+  font-size:.75rem;
+}
+.lesson-body{
+  padding:0 18px 18px 72px;
+}
+.lesson-body h4{
+  margin:18px 0 7px;
+  color:var(--amber);
+  font-size:.8rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.complete{
+  white-space:nowrap;
+  border:1px solid rgba(66,245,155,.38);
+  background:rgba(66,245,155,.08);
+  color:#a8ffd0;
+  padding:8px 10px;
+  cursor:pointer;
+  font-size:.68rem;
+}
+.complete.done{
+  color:#061a10;
+  background:var(--green);
+}
+.figure{
+  margin:16px 0;
+  border:1px solid rgba(102,212,237,.22);
+  background:#06101b;
+}
+.figure img{
+  display:block;
+  width:100%;
+  max-height:360px;
+  object-fit:contain;
+  background:#071321;
+}
+.figure figcaption{
+  padding:9px 12px;
+  color:#93aab5;
+  font-size:.72rem;
+  border-top:1px solid rgba(102,212,237,.16);
+}
+.table-wrap{overflow:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin:18px 0;
+  min-width:680px;
+}
+th,td{
+  padding:12px;
+  border:1px solid rgba(102,212,237,.2);
+  vertical-align:top;
+  text-align:left;
+}
+th{
+  color:#fff;
+  background:rgba(102,212,237,.08);
+}
+td{color:#bdd0d8}
+.callout{
+  margin:16px 0;
+  padding:16px;
+  border-left:3px solid var(--amber);
+  background:rgba(240,184,75,.08);
+  color:#d8caae;
+}
+.footer{
+  padding:30px clamp(18px,5vw,72px);
+  color:#8ea4ae;
+  background:#030812;
+}
+
+/* Intro */
+#intro{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  overflow:hidden;
+  color:#fff;
+  background:
+    radial-gradient(circle at 72% 30%,rgba(102,212,237,.14),transparent 28%),
+    linear-gradient(180deg,#02070d,#071321 62%,#091a2a);
+  font-family:var(--mono);
+  transition:opacity .8s ease,visibility .8s ease;
+}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-scan{
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(to bottom,transparent 0 5px,rgba(255,255,255,.028) 5px 6px);
+  pointer-events:none;
+}
+.intro-vig{
+  position:absolute;
+  inset:0;
+  box-shadow:inset 0 0 200px 55px rgba(0,0,0,.88),inset 0 -110px 150px rgba(0,0,0,.75);
+  pointer-events:none;
+}
+.skip{
+  position:absolute;
+  top:24px;
+  right:24px;
+  z-index:20;
+  padding:10px 14px;
+  border:1px solid rgba(102,212,237,.35);
+  color:#b9f4ff;
+  background:rgba(3,11,18,.45);
+  cursor:pointer;
+  font-size:.68rem;
+  letter-spacing:.14em;
+}
+.intro-hud{
+  position:absolute;
+  top:28px;
+  left:28px;
+  z-index:20;
+  display:flex;
+  gap:22px;
+  color:rgba(185,244,255,.62);
+  font-size:.62rem;
+  letter-spacing:.16em;
+}
+.moon{
+  position:absolute;
+  top:12%;
+  right:10%;
+  width:min(23vw,260px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 36% 30%,rgba(230,255,255,.7),transparent 9%),
+    radial-gradient(circle at 62% 60%,rgba(0,0,0,.2),transparent 17%),
+    radial-gradient(circle,#5c8797,#17374e 64%,#091724 72%);
+  box-shadow:0 0 80px rgba(102,212,237,.14);
+  opacity:.66;
+  animation:moonDrift 6s ease-out forwards;
+}
+.city{
+  position:absolute;
+  inset:0;
+  animation:camera 6.2s ease-in-out forwards;
+}
+.building{
+  position:absolute;
+  bottom:37%;
+  width:110px;
+  border:1px solid rgba(102,212,237,.16);
+  background:
+    repeating-linear-gradient(90deg,transparent 0 25px,rgba(102,212,237,.07) 26px 27px),
+    repeating-linear-gradient(0deg,transparent 0 34px,rgba(102,212,237,.06) 35px 36px),
+    linear-gradient(180deg,#10283a,#07131f);
+  opacity:.7;
+  animation:buildingMove 6s linear forwards;
+}
+.building span{
+  position:absolute;
+  top:15px;
+  left:14px;
+  color:rgba(102,212,237,.35);
+  font-size:.58rem;
+  letter-spacing:.18em;
+  writing-mode:vertical-rl;
+}
+.b1{left:8%;height:32%}
+.b2{left:38%;height:48%;width:150px}
+.b3{left:74%;height:28%}
+.intro-title{
+  position:absolute;
+  top:25%;
+  left:7%;
+  z-index:5;
+  width:min(780px,86vw);
+  opacity:0;
+  transform:translateY(28px);
+  animation:titleIn 1s 2.25s ease forwards;
+}
+.intro-title p{
+  margin:0 0 12px;
+  color:var(--amber);
+  font-size:.72rem;
+  letter-spacing:.28em;
+  font-weight:700;
+}
+.intro-title h2{
+  margin:0;
+  color:#effcff;
+  font-size:clamp(3.3rem,8vw,8.4rem);
+  line-height:.78;
+  text-transform:uppercase;
+}
+.intro-title strong{
+  display:block;
+  color:transparent;
+  -webkit-text-stroke:1px var(--cyan);
+  text-shadow:5px 0 rgba(255,115,115,.14),-5px 0 rgba(102,212,237,.14);
+  animation:glitch 2s 3.1s steps(2,end) infinite;
+}
+.intro-title small{
+  display:block;
+  margin-top:22px;
+  color:rgba(185,203,212,.72);
+  letter-spacing:.18em;
+}
+.ground{
+  position:absolute;
+  left:-10%;
+  right:-10%;
+  bottom:-29%;
+  height:48%;
+  border-top:1px solid rgba(102,212,237,.3);
+  transform:perspective(540px) rotateX(64deg);
+  transform-origin:top center;
+  background:linear-gradient(180deg,rgba(7,19,33,.15),rgba(1,5,9,.95));
+  z-index:4;
+}
+.ground:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 79px,rgba(102,212,237,.16) 80px 81px),
+    repeating-linear-gradient(0deg,transparent 0 46px,rgba(102,212,237,.13) 47px 48px);
+  animation:gridRun .44s linear infinite;
+}
+.robot{
+  position:absolute;
+  left:-200px;
+  bottom:34%;
+  z-index:10;
+  width:148px;
+  height:278px;
+  filter:drop-shadow(0 0 10px rgba(102,212,237,.36)) drop-shadow(0 24px 18px rgba(0,0,0,.65));
+  animation:robotTravel 5.2s .55s cubic-bezier(.35,0,.24,1) forwards;
+}
+.robot-body{
+  position:absolute;
+  inset:0;
+  animation:bounce .32s ease-in-out infinite alternate;
+}
+.shadow{
+  position:absolute;
+  bottom:-11px;
+  left:50%;
+  width:128px;
+  height:25px;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:rgba(0,0,0,.7);
+  filter:blur(8px);
+  animation:shadow .32s ease-in-out infinite alternate;
+}
+.head{
+  position:absolute;
+  top:0;
+  left:46px;
+  width:60px;
+  height:58px;
+  border:2px solid #8eeaff;
+  border-radius:18px 18px 14px 14px;
+  background:linear-gradient(140deg,rgba(255,255,255,.22),transparent 28%),linear-gradient(180deg,#23485b,#0b1c29);
+  animation:headRun .64s ease-in-out infinite alternate;
+}
+.face{
+  position:absolute;
+  top:14px;
+  left:6px;
+  right:6px;
+  height:24px;
+  border:1px solid rgba(102,212,237,.45);
+  border-radius:8px;
+  background:#02070c;
+}
+.eye{
+  position:absolute;
+  top:8px;
+  width:10px;
+  height:5px;
+  border-radius:5px;
+  background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan);
+}
+.el{left:9px}.er{right:9px}
+.neck{
+  position:absolute;
+  top:54px;
+  left:65px;
+  width:22px;
+  height:18px;
+  border:1px solid #4d8295;
+  background:#0c2332;
+}
+.torso{
+  position:absolute;
+  top:69px;
+  left:38px;
+  width:76px;
+  height:86px;
+  border:2px solid #5aa8bd;
+  border-radius:17px 17px 24px 24px;
+  background:linear-gradient(140deg,rgba(255,255,255,.2),transparent 23%),linear-gradient(180deg,#244b5e,#0a1b28 74%);
+}
+.core{
+  position:absolute;
+  top:25px;
+  left:50%;
+  width:22px;
+  height:22px;
+  border:2px solid var(--amber);
+  border-radius:50%;
+  background:#061019;
+  transform:translateX(-50%);
+  box-shadow:0 0 10px rgba(240,184,75,.8);
+  animation:core 1s infinite;
+}
+.arm,.leg{position:absolute;transform-origin:50% 9px}
+.arm{top:76px;width:24px;height:110px}
+.arm.l{left:24px;animation:armL .64s infinite alternate}
+.arm.r{right:22px;animation:armR .64s infinite alternate}
+.ua,.la,.hand,.ul,.ll,.foot{position:absolute;border:1px solid #5aa8bd;background:#102a39}
+.ua{top:0;left:3px;width:18px;height:50px;border-radius:10px;background:linear-gradient(90deg,#102b3b,#326176)}
+.la{top:44px;left:4px;width:16px;height:48px;border-radius:9px;background:linear-gradient(90deg,#0b2130,#285369)}
+.hand{top:88px;left:5px;width:14px;height:18px;border-radius:5px 5px 8px 8px}
+.leg{top:146px;width:30px;height:132px}
+.leg.l{left:44px;animation:legL .64s infinite alternate}
+.leg.r{right:42px;animation:legR .64s infinite alternate}
+.ul{top:0;left:3px;width:24px;height:60px;border-radius:10px 10px 13px 13px;background:linear-gradient(90deg,#102837,#31596b)}
+.ll{top:53px;left:5px;width:20px;height:62px;border-radius:9px;background:linear-gradient(90deg,#0c202d,#294f61)}
+.foot{top:110px;left:3px;width:36px;height:20px;border-radius:5px 12px 7px 7px}
+.speed i{
+  position:absolute;
+  left:-35%;
+  height:1px;
+  width:26%;
+  z-index:9;
+  background:linear-gradient(90deg,transparent,rgba(185,244,255,.58),transparent);
+  animation:speed 1s linear infinite;
+}
+.speed i:nth-child(1){top:24%}
+.speed i:nth-child(2){top:39%;animation-delay:.18s}
+.speed i:nth-child(3){top:54%;animation-delay:.42s}
+.speed i:nth-child(4){top:68%;animation-delay:.62s}
+.intro-progress{
+  position:absolute;
+  left:5%;
+  right:5%;
+  bottom:30px;
+  z-index:20;
+}
+.intro-progress div:first-child{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:9px;
+  color:rgba(185,244,255,.6);
+  font-size:.6rem;
+  letter-spacing:.17em;
+}
+.track{
+  height:3px;
+  background:rgba(102,212,237,.11);
+}
+#introbar{
+  display:block;
+  width:0;
+  height:100%;
+  background:linear-gradient(90deg,var(--cyan),var(--amber));
+  box-shadow:0 0 14px rgba(102,212,237,.9);
+}
+@keyframes moonDrift{to{transform:translateX(-120px) scale(1.08)}}
+@keyframes buildingMove{to{transform:translateX(-130vw)}}
+@keyframes titleIn{to{opacity:1;transform:translateY(0)}}
+@keyframes glitch{92%{transform:translate(-4px,2px)}94%{transform:translate(5px,-2px)}96%,100%{transform:translate(0)}}
+@keyframes gridRun{to{background-position:-80px 0,0 48px}}
+@keyframes robotTravel{0%{left:-220px;opacity:0}10%{opacity:1}70%{left:58%}100%{left:112%;opacity:.1;filter:blur(9px)}}
+@keyframes bounce{to{transform:translateY(-10px) rotate(1deg)}}
+@keyframes shadow{to{opacity:.32;transform:translateX(-50%) scaleX(.74)}}
+@keyframes headRun{from{transform:rotate(2deg)}to{transform:rotate(8deg) translateY(2px)}}
+@keyframes core{50%{background:var(--amber);box-shadow:0 0 24px var(--amber)}}
+@keyframes armL{from{transform:rotate(48deg)}to{transform:rotate(-48deg)}}
+@keyframes armR{from{transform:rotate(-48deg)}to{transform:rotate(48deg)}}
+@keyframes legL{from{transform:rotate(-39deg)}to{transform:rotate(42deg)}}
+@keyframes legR{from{transform:rotate(42deg)}to{transform:rotate(-39deg)}}
+@keyframes speed{to{left:115%}}
+@keyframes camera{80%{filter:brightness(1.25)}100%{filter:brightness(.55)}}
+
+@media(max-width:900px){
+  .menu-btn{display:inline-flex}
+  .nav{display:none}
+  .nav.open{display:grid;position:absolute;top:62px;left:0;right:0;padding:12px;background:#06111d;border-bottom:1px solid var(--line)}
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:relative;top:0;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .stats,.grid.two,.grid.three{grid-template-columns:1fr}
+  .lesson-body{padding:0 16px 18px}
+  details.lesson summary{align-items:flex-start}
+}
+@media(max-width:560px){
+  .topline{padding:10px 14px}
+  .brand small{display:none}
+  .hero{padding-top:46px}
+  .intro-hud span:nth-child(2){display:none}
+  .intro-title{top:28%;left:6%}
+  .robot{transform:scale(.72);transform-origin:bottom center;bottom:29%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  #intro{display:none}
+  body{overflow:auto!important}
+}
+</style>
+</head>
+<body class="intro-lock">
+<div id="intro" aria-label="Created by Aharv intro animation">
+  <button class="skip" id="skipIntro">SKIP INTRO</button>
+  <div class="city">
+    <div class="moon"></div>
+    <div class="building b1"><span>NODE</span></div>
+    <div class="building b2"><span>TOPIC</span></div>
+    <div class="building b3"><span>ACTION</span></div>
+    <div class="speed"><i></i><i></i><i></i><i></i></div>
+    <div class="intro-title">
+      <p>ROS 2 TRAINING SYSTEM</p>
+      <h2>Created by <strong>Aharv</strong></h2>
+      <small>INITIALISING ROBOTICS LEARNING ENVIRONMENT</small>
+    </div>
+    <div class="robot" aria-hidden="true">
+      <div class="shadow"></div>
+      <div class="robot-body">
+        <div class="head"><div class="face"><span class="eye el"></span><span class="eye er"></span></div></div>
+        <div class="neck"></div>
+        <div class="torso"><div class="core"></div></div>
+        <div class="arm l"><div class="ua"></div><div class="la"></div><div class="hand"></div></div>
+        <div class="arm r"><div class="ua"></div><div class="la"></div><div class="hand"></div></div>
+        <div class="leg l"><div class="ul"></div><div class="ll"></div><div class="foot"></div></div>
+        <div class="leg r"><div class="ul"></div><div class="ll"></div><div class="foot"></div></div>
+      </div>
+    </div>
+    <div class="ground"></div>
+  </div>
+  <div class="intro-hud"><span>ROS//JAZZY</span><span>UBUNTU//24.04</span><span id="pct">00%</span></div>
+  <div class="intro-progress">
+    <div><span>SYSTEM BOOT</span><span>RUN SEQUENCE 01</span></div>
+    <div class="track"><span id="introbar"></span></div>
+  </div>
+  <div class="intro-scan"></div>
+  <div class="intro-vig"></div>
+</div>
+
+<div class="site">
+  <header class="topline">
+    <div class="brand">
+      <div class="logo"><span></span></div>
+      <div>
+        <strong>ROS 2 From Zero</strong>
+        <small>Jazzy Jalisco on Ubuntu 24.04 Noble • Created by Aharv</small>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#overview">Overview</a>
+      <a href="#install">Install</a>
+      <a href="#cli">CLI</a>
+      <a href="#python">Python</a>
+      <a href="#advanced">Advanced</a>
+      <a href="#projects">Projects</a>
+      <a href="#deploy">Deploy</a>
+    </nav>
+    <button class="btn menu-btn" id="menuBtn">Menu</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="progressbox">
+        <b>Course Progress</b>
+        <div class="bar"><span id="courseBar"></span></div>
+        <small id="coursePct">0% complete</small>
+      </div>
+      <div class="side-title">Levels</div>
+      <div class="side-links">
+        <a href="#foundations">00 Foundations</a>
+        <a href="#install">01 Install & Setup</a>
+        <a href="#cli">02 CLI Tools</a>
+        <a href="#python">03 Writing Nodes</a>
+        <a href="#intermediate">04 Intermediate</a>
+        <a href="#advanced">05 Advanced</a>
+        <a href="#production">06 Simulation & Production</a>
+      </div>
+      <div class="side-title">Important Links</div>
+      <div class="side-links">
+        <a href="https://docs.ros.org/en/jazzy/" target="_blank">Official ROS 2 Jazzy Docs</a>
+        <a href="https://github.com/ros2/ros2_documentation/tree/jazzy" target="_blank">ROS 2 Documentation Source</a>
+        <a href="https://index.ros.org/" target="_blank">ROS Index</a>
+      </div>
+    </aside>
+
+    <main>
+      <section class="hero" id="overview">
+        <div class="kicker">Complete training manual / Rev. 03</div>
+        <h1>ROS 2 From Zero: A Plain-English Course for Absolute Beginners</h1>
+        <p>This course teaches ROS 2 Jazzy Jalisco on Ubuntu 24.04 Noble from the beginning. It starts with the terminal and Python basics, then moves through ROS 2 nodes, topics, services, actions, parameters, launch files, workspaces, simulation and production concepts. The explanations use real-life robot examples like robot vacuums, delivery robots and self-driving cars.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#foundations">Start Course</a>
+          <button class="btn" id="replayIntro">Replay Intro</button>
+          <a class="btn" href="#github">Deploy on GitHub</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>07</b><span>Learning levels</span></div>
+          <div class="stat"><b>34</b><span>Beginner-to-advanced lessons</span></div>
+          <div class="stat"><b>12</b><span>Suggested weeks</span></div>
+          <div class="stat"><b>5</b><span>Build-it projects</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="foundations">
+        <h2>00 Foundations</h2>
+        <p class="section-intro">Before ROS 2, learn what the terminal, Python and robot software are. This avoids the common beginner problem: copying commands without understanding what they do.</p>
+
+        <details class="lesson" open data-lesson="l01">
+          <summary><div class="lesson-title"><span class="num">01</span><div><b>What ROS 2 is</b><span>Robot software as a team communication system</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>ROS 2 is not a robot by itself. It is a software framework that helps many small programs work together. In a robot vacuum, one program may read the laser sensor, another may decide where to move, another may control the wheels and another may show a map. ROS 2 helps these programs talk.</p>
+            <h4>Real-life example</h4>
+            <p>Think of a hospital. Doctors, nurses, reception and pharmacy all have separate jobs, but they share information. ROS 2 does this for robot software.</p>
+            <h4>Key words</h4>
+            <ul>
+              <li><b>Node:</b> one small program with one job.</li>
+              <li><b>Topic:</b> a live stream of messages.</li>
+              <li><b>Service:</b> a request and response.</li>
+              <li><b>Action:</b> a long task with feedback.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l02">
+          <summary><div class="lesson-title"><span class="num">02</span><div><b>Terminal basics</b><span>Commands, folders and safe habits</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>The terminal is a text-based way to control your computer. ROS 2 uses the terminal often because robots are usually controlled through commands, scripts and logs.</p>
+            <div class="console"><div class="console-head"><span>Terminal practice</span><button class="copy">Copy</button></div><pre><code>pwd
+ls
+mkdir ros2_practice
+cd ros2_practice
+touch notes.txt
+ls</code></pre></div>
+            <p><b>Beginner meaning:</b> <code>pwd</code> shows your current folder, <code>ls</code> lists files, <code>mkdir</code> creates a folder, <code>cd</code> moves into a folder and <code>touch</code> creates an empty file.</p>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l03">
+          <summary><div class="lesson-title"><span class="num">03</span><div><b>Python basics for ROS 2</b><span>Variables, functions and loops</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>Python is the easiest language to start ROS 2 with. A Python program is a list of instructions. A robot node is also a program, but it usually keeps running and keeps reacting to messages.</p>
+            <div class="console"><div class="console-head"><span>Python example</span><button class="copy">Copy</button></div><pre><code>robot_name = "turtlebot"
+battery = 87
+
+def report_status():
+    print(robot_name, "battery:", battery, "%")
+
+report_status()</code></pre></div>
+            <p>If you understand variables, functions and loops, you can begin writing simple ROS 2 nodes.</p>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l04">
+          <summary><div class="lesson-title"><span class="num">04</span><div><b>How a robot thinks</b><span>Sense, decide, act</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>Most robot systems follow this pattern: sensors collect data, software makes a decision and motors or screens perform an action.</p>
+            <div class="callout">Robot vacuum example: laser sensor sees a wall → navigation node decides to turn → motor controller changes wheel speed.</div>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="install">
+        <h2>01 Install & Setup</h2>
+        <p class="section-intro">The official Jazzy documentation says Ubuntu deb packages are available for Ubuntu Noble 24.04 and recommends the desktop install for RViz, demos and tutorials. This course uses the official Ubuntu deb package method.</p>
+
+        <details class="lesson" open data-lesson="l05">
+          <summary><div class="lesson-title"><span class="num">05</span><div><b>Install ROS 2 Jazzy</b><span>Ubuntu 24.04 Noble deb packages</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>Use the desktop install because it includes ROS, RViz, demos and tutorials. Download size can be large, often around 2 to 3 GB depending on your system.</p>
+            <div class="console"><div class="console-head"><span>Install commands</span><button class="copy">Copy</button></div><pre><code>sudo apt update
+sudo apt install curl gnupg lsb-release
+sudo apt install ros-jazzy-desktop
+sudo apt install ros-dev-tools</code></pre></div>
+            <p>The official source installation page lists <code>ros-{DISTRO}-desktop</code>, <code>ros-dev-tools</code> and <code>source /opt/ros/{DISTRO}/setup.bash</code> as the main deb package workflow.</p>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l06">
+          <summary><div class="lesson-title"><span class="num">06</span><div><b>Source the environment</b><span>Make ROS 2 commands available</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>Sourcing means telling your terminal where ROS 2 is installed. Without this, your terminal may not recognise commands like <code>ros2</code>.</p>
+            <div class="console"><div class="console-head"><span>Environment setup</span><button class="copy">Copy</button></div><pre><code>source /opt/ros/jazzy/setup.bash
+echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc
+ros2 --help</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l07">
+          <summary><div class="lesson-title"><span class="num">07</span><div><b>Check your setup</b><span>Talker/listener and ros2doctor</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>The first health check is the demo talker and listener. One node publishes messages and the other hears them.</p>
+            <div class="grid two">
+              <div class="console"><div class="console-head"><span>Terminal 1</span><button class="copy">Copy</button></div><pre><code>source /opt/ros/jazzy/setup.bash
+ros2 run demo_nodes_cpp talker</code></pre></div>
+              <div class="console"><div class="console-head"><span>Terminal 2</span><button class="copy">Copy</button></div><pre><code>source /opt/ros/jazzy/setup.bash
+ros2 run demo_nodes_py listener</code></pre></div>
+            </div>
+            <div class="console"><div class="console-head"><span>Doctor check</span><button class="copy">Copy</button></div><pre><code>ros2 doctor --report</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l08">
+          <summary><div class="lesson-title"><span class="num">08</span><div><b>Discovery settings</b><span>Keep classroom robots separated</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p><code>ROS_DOMAIN_ID</code> is like a classroom number. Robots in the same domain can discover each other. A beginner-friendly safe value is 42. Valid domain IDs commonly used for cross-platform safety are 0 to 101.</p>
+            <div class="console"><div class="console-head"><span>Recommended local setup</span><button class="copy">Copy</button></div><pre><code>echo "export ROS_DOMAIN_ID=42" >> ~/.bashrc
+echo "export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST" >> ~/.bashrc
+source ~/.bashrc</code></pre></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="cli">
+        <h2>02 CLI Tools</h2>
+        <p class="section-intro">The ROS 2 command line tools let you inspect a robot system without writing code. This is the best place to learn core ROS ideas.</p>
+
+        <details class="lesson" open data-lesson="l09">
+          <summary><div class="lesson-title"><span class="num">09</span><div><b>Turtlesim</b><span>Your first visible robot world</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>Turtlesim is a tiny simulator used in the official tutorials. It helps you see ROS 2 ideas visually.</p>
+            <figure class="figure">
+              <img src="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim/images/turtlesim.png" alt="Turtlesim window from ROS 2 documentation">
+              <figcaption>Official ROS 2 documentation image: Turtlesim example.</figcaption>
+            </figure>
+            <div class="grid two">
+              <div class="console"><div class="console-head"><span>Terminal 1</span><button class="copy">Copy</button></div><pre><code>ros2 run turtlesim turtlesim_node</code></pre></div>
+              <div class="console"><div class="console-head"><span>Terminal 2</span><button class="copy">Copy</button></div><pre><code>ros2 run turtlesim turtle_teleop_key</code></pre></div>
+            </div>
+            <p>Use arrow keys in Terminal 2. You are sending movement commands to the turtle node.</p>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l10">
+          <summary><div class="lesson-title"><span class="num">10</span><div><b>Nodes</b><span>Programs with one clear job</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>A node is one running program in ROS 2. A robot can have many nodes: camera node, wheel node, mapping node and navigation node.</p>
+            <figure class="figure">
+              <img src="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes/images/Nodes-TopicandService.gif" alt="ROS 2 nodes topics and services diagram">
+              <figcaption>Official ROS 2 documentation GIF: nodes communicating through topics and services.</figcaption>
+            </figure>
+            <div class="console"><div class="console-head"><span>Inspect nodes</span><button class="copy">Copy</button></div><pre><code>ros2 node list
+ros2 node info /turtlesim</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l11">
+          <summary><div class="lesson-title"><span class="num">11</span><div><b>Topics</b><span>Live streams of messages</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>A topic is like a radio channel. One node publishes and other nodes subscribe. For example, a camera node publishes images and a detection node subscribes to them.</p>
+            <figure class="figure">
+              <img src="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/images/Topic-SinglePublisherandSingleSubscriber.gif" alt="Single publisher and subscriber topic diagram">
+              <figcaption>Official ROS 2 documentation GIF: one publisher and one subscriber.</figcaption>
+            </figure>
+            <div class="console"><div class="console-head"><span>Topic commands</span><button class="copy">Copy</button></div><pre><code>ros2 topic list
+ros2 topic echo /turtle1/pose
+ros2 topic info /turtle1/cmd_vel
+ros2 topic pub /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.8}}"</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l12">
+          <summary><div class="lesson-title"><span class="num">12</span><div><b>Services</b><span>Ask once, get one answer</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>A service is used when you need a direct request and response. Example: “clear the map”, “spawn a turtle”, “set a mode”.</p>
+            <figure class="figure">
+              <img src="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services/images/Service-SingleServiceClient.gif" alt="ROS 2 service client and service diagram">
+              <figcaption>Official ROS 2 documentation GIF: service client and service.</figcaption>
+            </figure>
+            <div class="console"><div class="console-head"><span>Service commands</span><button class="copy">Copy</button></div><pre><code>ros2 service list
+ros2 service type /clear
+ros2 service call /clear std_srvs/srv/Empty</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l13">
+          <summary><div class="lesson-title"><span class="num">13</span><div><b>Actions</b><span>Long jobs with feedback</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>An action is used for a task that takes time. Example: “drive to the kitchen”, “dock for charging”, “pick an object”. The robot can report feedback while working.</p>
+            <figure class="figure">
+              <img src="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions/images/Action-SingleActionClient.gif" alt="ROS 2 action client and action server diagram">
+              <figcaption>Official ROS 2 documentation GIF: action client and action server.</figcaption>
+            </figure>
+            <div class="console"><div class="console-head"><span>Action commands</span><button class="copy">Copy</button></div><pre><code>ros2 action list
+ros2 action info /turtle1/rotate_absolute
+ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 1.57}" --feedback</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l14">
+          <summary><div class="lesson-title"><span class="num">14</span><div><b>Parameters and rqt_graph</b><span>Settings and system map</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>Parameters are settings inside a node. <code>rqt_graph</code> shows how nodes and topics are connected.</p>
+            <figure class="figure">
+              <img src="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/images/rqt_graph.png" alt="rqt_graph example from ROS 2 documentation">
+              <figcaption>Official ROS 2 documentation image: rqt_graph visualising ROS connections.</figcaption>
+            </figure>
+            <div class="console"><div class="console-head"><span>Parameters and graph</span><button class="copy">Copy</button></div><pre><code>ros2 param list
+ros2 param get /turtlesim background_r
+ros2 param set /turtlesim background_r 80
+rqt_graph</code></pre></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="python">
+        <h2>03 Writing Nodes</h2>
+        <p class="section-intro">Now you will create your own ROS 2 package and write Python nodes. A workspace is a folder where you build your robot software.</p>
+
+        <details class="lesson" open data-lesson="l15">
+          <summary><div class="lesson-title"><span class="num">15</span><div><b>Create a workspace</b><span>Build your own ROS 2 code safely</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <div class="console"><div class="console-head"><span>Workspace setup</span><button class="copy">Copy</button></div><pre><code>mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws
+colcon build
+source install/setup.bash</code></pre></div>
+            <p><code>src</code> stores your source code. <code>colcon build</code> builds the workspace. <code>source install/setup.bash</code> makes your new packages available.</p>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l16">
+          <summary><div class="lesson-title"><span class="num">16</span><div><b>Create a Python package</b><span>Your first package structure</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <div class="console"><div class="console-head"><span>Create package</span><button class="copy">Copy</button></div><pre><code>cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_python beginner_robot --dependencies rclpy std_msgs geometry_msgs</code></pre></div>
+            <p>A package is a container for related robot code. For example, all room monitoring nodes can live in one package.</p>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l17">
+          <summary><div class="lesson-title"><span class="num">17</span><div><b>Publisher node</b><span>Send messages repeatedly</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>A publisher is like a radio station. This node publishes a simple room status message every second.</p>
+            <div class="console"><div class="console-head"><span>room_publisher.py</span><button class="copy">Copy</button></div><pre><code>import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+class RoomPublisher(Node):
+    def __init__(self):
+        super().__init__('room_publisher')
+        self.publisher = self.create_publisher(String, 'room_status', 10)
+        self.timer = self.create_timer(1.0, self.publish_status)
+
+    def publish_status(self):
+        msg = String()
+        msg.data = 'Room is safe'
+        self.publisher.publish(msg)
+        self.get_logger().info('Published: ' + msg.data)
+
+def main():
+    rclpy.init()
+    node = RoomPublisher()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l18">
+          <summary><div class="lesson-title"><span class="num">18</span><div><b>Subscriber node</b><span>Receive messages from a topic</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <div class="console"><div class="console-head"><span>room_listener.py</span><button class="copy">Copy</button></div><pre><code>import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+class RoomListener(Node):
+    def __init__(self):
+        super().__init__('room_listener')
+        self.subscription = self.create_subscription(
+            String,
+            'room_status',
+            self.hear_status,
+            10
+        )
+
+    def hear_status(self, msg):
+        self.get_logger().info('I heard: ' + msg.data)
+
+def main():
+    rclpy.init()
+    node = RoomListener()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l19">
+          <summary><div class="lesson-title"><span class="num">19</span><div><b>Services in Python</b><span>Request-response robot behaviour</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>Use services when one node asks another node to do a quick job and return an answer. Example: reset counter, clear map, check battery health.</p>
+            <div class="console"><div class="console-head"><span>Service idea</span><button class="copy">Copy</button></div><pre><code># Client asks: "Is the room safe?"
+# Service replies: true or false
+ros2 service list
+ros2 interface show example_interfaces/srv/SetBool</code></pre></div>
+          </div>
+        </details>
+
+        <details class="lesson" data-lesson="l20">
+          <summary><div class="lesson-title"><span class="num">20</span><div><b>Actions in Python</b><span>Goals, feedback and results</span></div></div><button class="complete">Mark complete</button></summary>
+          <div class="lesson-body">
+            <p>Use actions for long jobs. Example: a patrol robot goes to a waypoint, sends feedback as it moves and returns success or failure.</p>
+            <div class="callout">Topic = live stream. Service = quick question. Action = long mission.</div>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="intermediate">
+        <h2>04 Intermediate</h2>
+        <p class="section-intro">This level teaches the tools needed for larger robot projects: launch files, bags, interfaces, transforms and visualisation.</p>
+
+        <div class="grid two">
+          <div class="card"><div class="card-inner"><h3>21 Launch files</h3><p>Start many nodes with one command. A delivery robot may need camera, lidar, navigation and motor nodes to start together.</p><div class="console"><div class="console-head"><span>Launch</span><button class="copy">Copy</button></div><pre><code>ros2 launch my_robot bringup.launch.py</code></pre></div><button class="complete" data-quick="l21">Mark complete</button></div></div>
+          <div class="card"><div class="card-inner"><h3>22 rosbag2</h3><p>Record and replay robot data. This is like a black box recorder for debugging.</p><div class="console"><div class="console-head"><span>Bag</span><button class="copy">Copy</button></div><pre><code>ros2 bag record /turtle1/pose /turtle1/cmd_vel
+ros2 bag play rosbag2_*</code></pre></div><button class="complete" data-quick="l22">Mark complete</button></div></div>
+          <div class="card"><div class="card-inner"><h3>23 Custom interfaces</h3><p>Create your own messages, services and actions when built-in types are not enough.</p><div class="console"><div class="console-head"><span>Message idea</span><button class="copy">Copy</button></div><pre><code>float32 temperature
+float32 humidity
+bool motion_detected</code></pre></div><button class="complete" data-quick="l23">Mark complete</button></div></div>
+          <div class="card"><div class="card-inner"><h3>24 TF2</h3><p>TF2 tracks coordinate frames. It answers: where is the camera compared to the robot base?</p><div class="console"><div class="console-head"><span>TF tools</span><button class="copy">Copy</button></div><pre><code>ros2 run tf2_tools view_frames
+ros2 run tf2_ros tf2_echo base_link camera_link</code></pre></div><button class="complete" data-quick="l24">Mark complete</button></div></div>
+          <div class="card"><div class="card-inner"><h3>25 URDF and Xacro</h3><p>Describe a robot's body: links, joints, wheels, sensors and frames.</p><button class="complete" data-quick="l25">Mark complete</button></div></div>
+          <div class="card"><div class="card-inner"><h3>26 RViz</h3><p>Visualise robot models, maps, lasers, paths and transforms in 3D.</p><button class="complete" data-quick="l26">Mark complete</button></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="advanced">
+        <h2>05 Advanced</h2>
+        <p class="section-intro">Advanced topics help you design reliable, secure and high-performance robot systems. You do not need to master them on day one, but you should know what they are for.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lesson</th><th>Topic</th><th>Plain-English meaning</th><th>Useful command or idea</th></tr></thead>
+            <tbody>
+              <tr><td>27</td><td>QoS</td><td>Rules for message delivery. Example: should sensor data be latest-only or guaranteed?</td><td><code>ros2 topic info /scan --verbose</code></td></tr>
+              <tr><td>28</td><td>DDS and discovery</td><td>The communication layer under ROS 2. It helps nodes find each other.</td><td><code>ROS_DOMAIN_ID=42</code></td></tr>
+              <tr><td>29</td><td>Lifecycle nodes</td><td>Nodes with managed states: configure, activate, deactivate and shutdown.</td><td><code>ros2 lifecycle list</code></td></tr>
+              <tr><td>30</td><td>Composition</td><td>Run multiple nodes in one process for better performance.</td><td>Useful on small robot computers.</td></tr>
+              <tr><td>31</td><td>Tracing</td><td>Measure timing problems when a robot feels slow or unstable.</td><td>Run a 15-second trace during a test.</td></tr>
+              <tr><td>32</td><td>SROS2</td><td>Security for ROS 2 communication using keystores and enclaves.</td><td><code>ros2 security create_keystore demo_keystore</code></td></tr>
+              <tr><td>33</td><td>Real-time</td><td>Make timing more predictable for control loops such as 100 Hz motor control.</td><td>Measure jitter for 30 seconds.</td></tr>
+              <tr><td>34</td><td>RMW and content filtering</td><td>Choose middleware and reduce unnecessary data traffic.</td><td><code>RMW_IMPLEMENTATION=rmw_fastrtps_cpp</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid two">
+          <div class="card"><div class="card-inner"><h3>SROS2 starter</h3><div class="console"><div class="console-head"><span>Security commands</span><button class="copy">Copy</button></div><pre><code>ros2 security create_keystore demo_keystore
+ros2 security create_enclave demo_keystore /talker_listener/talker
+ros2 security create_enclave demo_keystore /talker_listener/listener</code></pre></div></div></div>
+          <div class="card"><div class="card-inner"><h3>MCAP incident recorder</h3><p>Production robots often keep recent data before and after a fault. Example design: save 30 seconds before a fault and 60 seconds after it.</p><div class="console"><div class="console-head"><span>Record MCAP</span><button class="copy">Copy</button></div><pre><code>ros2 bag record -s mcap /scan /odom /cmd_vel</code></pre></div></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="production">
+        <h2>06 Simulation & Production</h2>
+        <p class="section-intro">Simulation lets you practise safely before using real hardware. Production setup makes your robot software start reliably.</p>
+        <div class="grid three">
+          <div class="card"><div class="card-inner"><h3>Gazebo</h3><p>Physics simulation for robots, sensors and worlds.</p></div></div>
+          <div class="card"><div class="card-inner"><h3>Webots / MVSim</h3><p>Alternative simulators for learning and mobile robot experiments.</p></div></div>
+          <div class="card"><div class="card-inner"><h3>ros2_control</h3><p>Standard control framework for joints, wheels and hardware interfaces.</p></div></div>
+          <div class="card"><div class="card-inner"><h3>Nav2</h3><p>Navigation stack for autonomous mobile robots.</p></div></div>
+          <div class="card"><div class="card-inner"><h3>SLAM Toolbox</h3><p>Create a map while the robot moves through an unknown space.</p></div></div>
+          <div class="card"><div class="card-inner"><h3>MoveIt 2</h3><p>Motion planning for robot arms.</p></div></div>
+        </div>
+
+        <h3>Production systemd example</h3>
+        <div class="console"><div class="console-head"><span>/etc/systemd/system/patrol_robot.service</span><button class="copy">Copy</button></div><pre><code>[Unit]
+Description=ROS 2 Patrol Robot
+After=network-online.target
+
+[Service]
+User=robot
+Environment=ROS_DOMAIN_ID=42
+ExecStart=/bin/bash -lc 'source /opt/ros/jazzy/setup.bash && source /home/robot/robot_ws/install/setup.bash && ros2 launch patrol_bringup patrol.launch.py'
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target</code></pre></div>
+      </section>
+
+      <section class="section" id="projects">
+        <h2>Build-It Projects</h2>
+        <p class="section-intro">These projects turn lessons into real practice. Do them in order.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Project</th><th>Goal</th><th>Skills</th><th>Estimated effort</th></tr></thead>
+            <tbody>
+              <tr><td>1. Turtlesim shape controller</td><td>Move the turtle in a square, circle and spiral.</td><td>Topics, velocity commands, terminal tools</td><td>3–4 hours</td></tr>
+              <tr><td>2. Room monitoring system</td><td>Publish temperature, humidity and motion status.</td><td>Python publisher/subscriber, custom thinking</td><td>6–8 hours</td></tr>
+              <tr><td>3. Turtlesim patrol action</td><td>Create a long-running patrol mission with feedback.</td><td>Actions, feedback, result handling</td><td>8–12 hours</td></tr>
+              <tr><td>4. Simulated mobile robot</td><td>Model and visualise a simple robot.</td><td>URDF, TF2, RViz, launch</td><td>20–30 hours</td></tr>
+              <tr><td>5. Production-ready patrol architecture</td><td>Design a full launch, logging, bagging and service setup.</td><td>Lifecycle, bags, systemd, debugging</td><td>30–50 hours</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="schedule">
+        <h2>12-Week Study Plan</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Week</th><th>Hours</th><th>Focus</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>5</td><td>Terminal, Python, ROS 2 idea</td><td>Know what nodes and messages are</td></tr>
+              <tr><td>2</td><td>4</td><td>Install and environment</td><td>ROS 2 Jazzy working</td></tr>
+              <tr><td>3</td><td>5</td><td>Turtlesim and nodes</td><td>Move turtle and inspect nodes</td></tr>
+              <tr><td>4</td><td>5</td><td>Topics, services, actions</td><td>Understand communication types</td></tr>
+              <tr><td>5</td><td>6</td><td>Python packages</td><td>Write publisher and subscriber</td></tr>
+              <tr><td>6</td><td>6</td><td>Services and actions in Python</td><td>Build request and mission patterns</td></tr>
+              <tr><td>7</td><td>7</td><td>Launch and rosbag</td><td>Start systems and record data</td></tr>
+              <tr><td>8</td><td>6</td><td>TF2, URDF, RViz</td><td>Visualise robot frames</td></tr>
+              <tr><td>9</td><td>7</td><td>Simulation</td><td>Start robot simulation path</td></tr>
+              <tr><td>10</td><td>6</td><td>QoS, lifecycle, DDS</td><td>Understand reliability settings</td></tr>
+              <tr><td>11</td><td>7</td><td>Security, tracing, real-time</td><td>Know production concerns</td></tr>
+              <tr><td>12</td><td>7</td><td>Final project and GitHub Pages</td><td>Publish your course/project site</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="github">
+        <h2>Deploy This Course on GitHub Pages</h2>
+        <p class="section-intro">Save this file as <code>index.html</code>, upload it to a GitHub repository and enable GitHub Pages.</p>
+        <div class="grid two">
+          <div class="card"><div class="card-inner"><h3>Repository setup</h3><ol><li>Create a GitHub repository named <code>ros2-jazzy-course</code>.</li><li>Add a file named exactly <code>index.html</code>.</li><li>Paste this complete HTML file.</li><li>Commit changes.</li></ol></div></div>
+          <div class="card"><div class="card-inner"><h3>Enable Pages</h3><ol><li>Open <b>Settings → Pages</b>.</li><li>Source: <b>Deploy from a branch</b>.</li><li>Branch: <b>main</b>.</li><li>Folder: <b>/root</b>.</li><li>Your site opens at <code>https://yourusername.github.io/ros2-jazzy-course/</code>.</li></ol></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="deploy">
+        <h2>Source Map</h2>
+        <p class="section-intro">This course is based on the official ROS 2 Jazzy documentation and the public Jazzy documentation source repository. The installation workflow follows the official Ubuntu deb package instructions for ROS 2 Jazzy on Ubuntu Noble 24.04. The Turtlesim, nodes, topics, services and actions visuals are official ROS 2 documentation assets from the Jazzy branch.</p>
+        <div class="grid two">
+          <div class="card"><div class="card-inner"><h3>Official links</h3><ul><li><a href="https://docs.ros.org/en/jazzy/" target="_blank">ROS 2 Jazzy documentation</a></li><li><a href="https://github.com/ros2/ros2_documentation/tree/jazzy" target="_blank">ROS 2 documentation source</a></li><li><a href="https://index.ros.org/" target="_blank">ROS Index</a></li><li><a href="https://robotics.stackexchange.com/" target="_blank">Robotics Stack Exchange</a></li></ul></div></div>
+          <div class="card"><div class="card-inner"><h3>Troubleshooting sequence</h3><ol><li>Check you sourced ROS: <code>source /opt/ros/jazzy/setup.bash</code>.</li><li>Check command exists: <code>ros2 --help</code>.</li><li>Check domain ID: <code>echo $ROS_DOMAIN_ID</code>.</li><li>Check nodes: <code>ros2 node list</code>.</li><li>Check system: <code>ros2 doctor --report</code>.</li></ol></div></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p><b>DOC-ID:</b> ROS2-JZ-NBL-003 / REVISION 03 • Target: ROS 2 Jazzy Jalisco on Ubuntu 24.04 Noble Numbat • Created by Aharv</p>
+        <p>Jazzy is an LTS ROS 2 distribution with support planned through May 2029. Always check the official documentation for package updates before installing on a new system.</p>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+const INTRO_MS = 6200;
+const intro = document.getElementById('intro');
+const introBar = document.getElementById('introbar');
+const pct = document.getElementById('pct');
+const skipIntro = document.getElementById('skipIntro');
+const replayIntro = document.getElementById('replayIntro');
+let introStart = null;
+let introFrame = null;
+let introDone = false;
+
+function finishIntro(){
+  if(!intro || introDone) return;
+  introDone = true;
+  intro.classList.add('hide');
+  document.body.classList.remove('intro-lock');
+  if(introBar) introBar.style.width = '100%';
+  if(pct) pct.textContent = '100%';
+  setTimeout(()=>{ intro.style.display = 'none'; }, 900);
+}
+function runIntro(t){
+  if(!introStart) introStart = t;
+  const progress = Math.min((t - introStart) / INTRO_MS, 1);
+  const num = Math.floor(progress * 100);
+  if(introBar) introBar.style.width = num + '%';
+  if(pct) pct.textContent = String(num).padStart(2,'0') + '%';
+  if(progress < 1 && !introDone){
+    introFrame = requestAnimationFrame(runIntro);
+  }else{
+    finishIntro();
+  }
+}
+if(intro){
+  document.body.classList.add('intro-lock');
+  introFrame = requestAnimationFrame(runIntro);
+}
+if(skipIntro) skipIntro.addEventListener('click', finishIntro);
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') finishIntro();
+});
+if(replayIntro){
+  replayIntro.addEventListener('click', () => {
+    if(!intro) return;
+    intro.style.display = 'block';
+    intro.classList.remove('hide');
+    document.body.classList.add('intro-lock');
+    introStart = null;
+    introDone = false;
+    if(introBar) introBar.style.width = '0%';
+    if(pct) pct.textContent = '00%';
+    cancelAnimationFrame(introFrame);
+    introFrame = requestAnimationFrame(runIntro);
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+}
+
+document.getElementById('menuBtn')?.addEventListener('click',()=>{
+  document.getElementById('nav')?.classList.toggle('open');
+});
+
+document.querySelectorAll('.copy').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const code = btn.closest('.console')?.querySelector('code')?.innerText || '';
+    try{
+      await navigator.clipboard.writeText(code);
+      const old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(()=>btn.textContent = old, 1200);
+    }catch(e){
+      btn.textContent = 'Select text';
+    }
+  });
+});
+
+const progressKey = 'ros2-complete-course-progress';
+const totalLessons = 34;
+let completed = JSON.parse(localStorage.getItem(progressKey) || '[]');
+
+function saveProgress(){
+  localStorage.setItem(progressKey, JSON.stringify(completed));
+  const percent = Math.round((completed.length / totalLessons) * 100);
+  document.getElementById('courseBar').style.width = percent + '%';
+  document.getElementById('coursePct').textContent = percent + '% complete • ' + completed.length + '/' + totalLessons + ' lessons';
+  document.querySelectorAll('.complete').forEach(btn=>{
+    const lesson = btn.dataset.quick || btn.closest('[data-lesson]')?.dataset.lesson;
+    if(lesson && completed.includes(lesson)){
+      btn.classList.add('done');
+      btn.textContent = 'Completed ✓';
+    }else{
+      btn.classList.remove('done');
+      btn.textContent = 'Mark complete';
+    }
+  });
+}
+document.querySelectorAll('.complete').forEach(btn=>{
+  btn.addEventListener('click', e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    const lesson = btn.dataset.quick || btn.closest('[data-lesson]')?.dataset.lesson;
+    if(!lesson) return;
+    if(completed.includes(lesson)){
+      completed = completed.filter(x => x !== lesson);
+    }else{
+      completed.push(lesson);
+    }
+    completed = [...new Set(completed)];
+    saveProgress();
+  });
+});
+saveProgress();
+
+const sideLinks = [...document.querySelectorAll('.side-links a')].filter(a => a.getAttribute('href')?.startsWith('#'));
+const sections = sideLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function setActive(){
+  let current = sections[0];
+  for(const sec of sections){
+    if(sec.getBoundingClientRect().top < 160) current = sec;
+  }
+  sideLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+}
+document.addEventListener('scroll', setActive, {passive:true});
+setActive();
+</script>
+</body>
+</html>
